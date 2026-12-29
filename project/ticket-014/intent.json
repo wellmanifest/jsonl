@@ -1,0 +1,82 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-014",
+  "summary": "Close jsonl_seal outputSchema and add live schema conformance tests",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-014/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/dockuri.json",
+    "standard/test_dockuri_manifest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "b36c21d7be5a3436cceed6b2a7a8dfcb9d0921e5",
+    "targetBranch": "main",
+    "outcome": "Replace jsonl_seal's open array outputSchema with a strictly closed Draft 2020-12 record-item schema matching standard/jsonl_check.py and add live stdlib conformance tests.",
+    "nonGoals": [
+      "No execution authority grant, network access, or modifications to existing jsonl validators or runtime behavior."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Close jsonl_seal outputSchema.items in standard/dockuri.json (additionalProperties: false, exact RECORD_KEYS and DSL_KEYS) and verify parity and extra-key rejection in standard/test_dockuri_manifest.py.",
+      "components": [
+        {
+          "name": "dockuri-manifest",
+          "paths": [
+            "standard/dockuri.json",
+            "standard/test_dockuri_manifest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Close jsonl_seal outputSchema.items in standard/dockuri.json (catalog_only_no_execution_grant, grants_execution_authority: false) and add live parity tests in standard/test_dockuri_manifest.py."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 standard/jsonl_check.py self-test"
+        ],
+        "evidence": "standard/dockuri.json"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python3 -m unittest discover -s standard -p test_*.py"
+        ],
+        "evidence": "standard/test_dockuri_manifest.py"
+      }
+    ]
+  }
+}

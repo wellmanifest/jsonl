@@ -105,6 +105,59 @@ class JsonlDockuriManifestTests(unittest.TestCase):
         self.assertEqual(len(sealed), 1)
         self.assertIsNone(resolved["jsonl_validate_record"](sealed[0], 1, jsonl_check.ZERO_HASH))
 
+    def test_jsonl_seal_output_schema_is_closed_and_matches_live_output(self) -> None:
+        if str(STD_DIR) not in sys.path:
+            sys.path.insert(0, str(STD_DIR))
+        import jsonl_check
+
+        manifest = _load_strict(MANIFEST_PATH)
+        seal_op = next(op for op in manifest["operations"] if op["id"] == "jsonl_seal")
+        schema = seal_op["outputSchema"]
+        self.assertEqual(schema["type"], "array")
+
+        item_schema = schema["items"]
+        self.assertEqual(item_schema["type"], "object")
+        self.assertIs(item_schema["additionalProperties"], False)
+        self.assertEqual(set(item_schema["required"]), jsonl_check.RECORD_KEYS)
+        self.assertEqual(set(item_schema["properties"]), jsonl_check.RECORD_KEYS)
+
+        dsl_schema = item_schema["properties"]["dsl"]
+        self.assertEqual(dsl_schema["type"], "object")
+        self.assertIs(dsl_schema["additionalProperties"], False)
+        self.assertEqual(set(dsl_schema["required"]), jsonl_check.DSL_KEYS)
+        self.assertEqual(set(dsl_schema["properties"]), jsonl_check.DSL_KEYS)
+
+        candidate = {
+            "schema": "wellmanifest.jsonl/candidate/v1",
+            "recordType": "status.transition",
+            "sequence": 1,
+            "dsl": {
+                "manifestId": "wellmanifest.status",
+                "schemaRef": "schema://status",
+                "grammarRef": "grammar://status",
+            },
+            "correlationId": "cycle:test-002",
+            "payload": {"ok": True},
+        }
+        sealed = jsonl_check.seal([candidate], "agent:validator", "2026-12-29T12:00:00Z")
+        self.assertEqual(len(sealed), 1)
+        rec = sealed[0]
+        props = item_schema["properties"]
+
+        self.assertEqual(set(rec.keys()), set(item_schema["required"]))
+        self.assertEqual(set(rec["dsl"].keys()), set(dsl_schema["required"]))
+        self.assertEqual(rec["schema"], props["schema"]["const"])
+        self.assertIsNone(rec["receiptRef"])
+        for field in ("recordId", "producer", "inputHash", "previousHash", "recordHash"):
+            self.assertRegex(rec[field], props[field]["pattern"])
+
+        tampered = dict(rec)
+        tampered["unexpectedField"] = True
+        self.assertNotEqual(set(tampered.keys()), set(item_schema["required"]))
+        with self.assertRaises(jsonl_check.JsonlError) as ctx:
+            jsonl_check.validate_record(tampered, 1, jsonl_check.ZERO_HASH)
+        self.assertEqual(ctx.exception.code, "JSONL-RECORD-FIELDS")
+
 
 if __name__ == "__main__":
     unittest.main()

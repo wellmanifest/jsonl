@@ -42,7 +42,61 @@
         }
       },
       "outputSchema": {
-        "type": "array"
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema",
+            "recordType",
+            "sequence",
+            "dsl",
+            "correlationId",
+            "payload",
+            "recordId",
+            "producer",
+            "occurredAt",
+            "inputHash",
+            "previousHash",
+            "recordHash",
+            "receiptRef"
+          ],
+          "properties": {
+            "schema": {"const": "wellmanifest.jsonl/record/v1"},
+            "recordType": {"type": "string", "minLength": 3},
+            "sequence": {"type": "integer", "minimum": 1},
+            "dsl": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["manifestId", "schemaRef", "grammarRef"],
+              "properties": {
+                "manifestId": {"type": "string", "minLength": 1},
+                "schemaRef": {"type": "string", "minLength": 1},
+                "grammarRef": {"type": "string", "minLength": 1}
+              }
+            },
+            "correlationId": {"type": "string", "minLength": 1},
+            "payload": {
+              "type": "object",
+              "additionalProperties": {
+                "type": ["string", "number", "boolean", "array", "object", "null"]
+              }
+            },
+            "recordId": {
+              "type": "string",
+              "pattern": "^record:[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$"
+            },
+            "producer": {
+              "type": "string",
+              "pattern": "^(human|agent|service):[A-Za-z0-9._:-]+$"
+            },
+            "occurredAt": {"type": "string", "minLength": 20},
+            "inputHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "previousHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "recordHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "receiptRef": {"type": ["string", "null"]}
+          }
+        }
       }
     },
     {
