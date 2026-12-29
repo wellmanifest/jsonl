@@ -1,0 +1,92 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-jsonl",
+  "repository": "https://github.com/wellmanifest/jsonl",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "jsonl_self_test",
+      "name": "jsonl_self_test",
+      "uri": "proc://wellmanifest-jsonl/conformance/self-test/v1",
+      "desc": "Run all read-only JSONL framing and sealing self-test checks.",
+      "effects": ["read"],
+      "runtimeRef": "standard/jsonl_check.py:self_test",
+      "tags": ["jsonl", "conformance"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "null"
+      }
+    },
+    {
+      "id": "jsonl_seal",
+      "name": "jsonl_seal",
+      "uri": "proc://wellmanifest-jsonl/stream/seal/v1",
+      "desc": "Seal JSONL candidate records into a hash-chained stream without mutating disk.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/jsonl_check.py:seal",
+      "tags": ["jsonl", "seal"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candidates", "producer", "occurred_at"],
+        "properties": {
+          "candidates": {"type": "array", "items": {"type": "object"}},
+          "producer": {"type": "string"},
+          "occurred_at": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "array"
+      }
+    },
+    {
+      "id": "jsonl_validate_candidate",
+      "name": "jsonl_validate_candidate",
+      "uri": "proc://wellmanifest-jsonl/validate/candidate/v1",
+      "desc": "Validate one JSONL candidate record fail-closed.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/jsonl_check.py:validate_candidate",
+      "tags": ["jsonl", "candidate", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "sequence"],
+        "properties": {
+          "value": {"type": "object"},
+          "sequence": {"type": "integer", "minimum": 1}
+        }
+      },
+      "outputSchema": {
+        "type": "null"
+      }
+    },
+    {
+      "id": "jsonl_validate_record",
+      "name": "jsonl_validate_record",
+      "uri": "proc://wellmanifest-jsonl/validate/record/v1",
+      "desc": "Validate one sealed JSONL record and its previous hash link fail-closed.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/jsonl_check.py:validate_record",
+      "tags": ["jsonl", "record", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "sequence", "previous_hash"],
+        "properties": {
+          "value": {"type": "object"},
+          "sequence": {"type": "integer", "minimum": 1},
+          "previous_hash": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "null"
+      }
+    }
+  ]
+}
